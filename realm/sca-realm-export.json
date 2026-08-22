@@ -1,0 +1,62 @@
+{
+  "realm": "sca",
+  "enabled": true,
+  "sslRequired": "external",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "accessCodeLifespan": 60,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "roles": {
+    "realm": [
+      {
+        "name": "employee",
+        "description": "Account type: employee (staff member)"
+      },
+      {
+        "name": "customer",
+        "description": "Account type: customer (end user)"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "sca-web",
+      "name": "sca web application",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "rootUrl": "http://127.0.0.1:3001",
+      "redirectUris": ["http://127.0.0.1:3001/*"],
+      "webOrigins": ["http://127.0.0.1:3001"],
+      "defaultClientScopes": ["openid", "profile", "email"],
+      "protocol": "openid-connect"
+    },
+    {
+      "clientId": "sca-mobile",
+      "name": "sca mobile application",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["sca-mobile://callback"],
+      "webOrigins": [],
+      "defaultClientScopes": ["openid", "profile", "email"],
+      "protocol": "openid-connect"
+    }
+  ],
+  "eventsEnabled": true,
+  "eventsListeners": [],
+  "adminEventsEnabled": true,
+  "enabledEventTypes": [
+    "LOGIN",
+    "LOGIN_ERROR",
+    "LOGOUT",
+    "REGISTER",
+    "UPDATE_PASSWORD",
+    "VERIFY_EMAIL",
+    "SEND_RESET_PASSWORD"
+  ]
+}
