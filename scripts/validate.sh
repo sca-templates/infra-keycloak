@@ -17,12 +17,20 @@ section() { echo ""; echo "── $1 ──────────────�
 section "Containers"
 for svc in keycloak keycloak-postgres; do
   STATE="$(docker inspect -f '{{.State.Health.Status}}' "$svc" 2>/dev/null || echo missing)"
-  [ "$STATE" = "healthy" ] && ok "${svc} healthy" || fail "${svc} health: ${STATE}"
+  if [ "$STATE" = "healthy" ]; then
+    ok "${svc} healthy"
+  else
+    fail "${svc} health: ${STATE}"
+  fi
 done
 
 section "Health endpoints"
 READY="$(curl -sf -m 5 "http://127.0.0.1:${KEYCLOAK_MGMT_PORT}/health/ready" >/dev/null 2>&1 && echo yes || echo no)"
-[ "$READY" = "yes" ] && ok "management /health/ready responds" || fail "management /health/ready not responding"
+if [ "$READY" = "yes" ]; then
+  ok "management /health/ready responds"
+else
+  fail "management /health/ready not responding"
+fi
 
 section "Realm import"
 DISCOVERY="$(curl -sf -m 5 "${ISSUER}/.well-known/openid-configuration" 2>/dev/null || true)"
@@ -32,16 +40,11 @@ else
   fail "OIDC discovery not available for realm 'sca' (import failed or still starting)"
 fi
 
-CLIENTS_OK=0
-for client in sca-web sca-mobile; do
-  if echo "$DISCOVERY" | python3 -c "
-import sys, json
-meta = json.load(sys.stdin)
-sys.exit(0 if 'authorization_endpoint' in meta else 1)" 2>/dev/null; then
-    CLIENTS_OK=$((CLIENTS_OK + 1))
-  fi
-done
-[ "$CLIENTS_OK" -ge 1 ] && ok "openid-connect endpoints exposed" || fail "no openid-connect endpoints in discovery"
+if echo "$DISCOVERY" | grep -q '"authorization_endpoint"'; then
+  ok "openid-connect endpoints exposed"
+else
+  fail "no openid-connect endpoints in discovery"
+fi
 
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
